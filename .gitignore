@@ -1,0 +1,13 @@
+node_modules/
+dist/
+out/
+temp_audio_file
+*.wav.tmp
+.env
+__pycache__/
+*.pyc
+storage/uploads/
+storage/payload_*.json
+dist-python/
+build-python/
+*.spec

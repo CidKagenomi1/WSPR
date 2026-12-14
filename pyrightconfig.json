@@ -1,0 +1,11 @@
+{
+  "include": [
+    "python"
+  ],
+  "extraPaths": [
+    "python",
+    ".",
+    "C:\\Users\\ALIF RAHMADI\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages",
+    "C:\\Users\\ALIF RAHMADI\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages"
+  ]
+}

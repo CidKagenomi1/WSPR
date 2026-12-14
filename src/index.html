@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WSPR — Handwriting Studio</title>
+  <link rel="stylesheet" href="../node_modules/highlight.js/styles/atom-one-dark.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- ========== TITLE BAR ========== -->
+  <header id="titlebar">
+    <div class="titlebar-brand">
+      <svg class="titlebar-logo" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z">
+        </path>
+      </svg>
+      <span class="titlebar-title">WSPR</span>
+      <span class="titlebar-tag">— Handwriting Task Studio</span>
+    </div>
+  </header>
+
+  <!-- ========== APP LAYOUT ========== -->
+  <div id="app-container">
+    <!-- ---- SIDEBAR DOCK ---- -->
+    <aside id="sidebar">
+      <button id="sidebar-toggle" type="button" title="Toggle Sidebar" aria-label="Toggle Sidebar">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+
+      <!-- AI SETTINGS -->
+      <div class="sidebar-section">
+        <div class="sidebar-icon" title="AI Settings">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+        </div>
+        <div class="sidebar-detail">
+          <h2 class="sidebar-heading">AI Engine</h2>
+
+          <label class="field-label" style="margin-top: 6px;">Provider</label>
+          <select id="ai-provider">
+            <option value="openrouter" selected>OpenRouter (Cloud Free)</option>
+            <option value="ollama">Ollama (Local)</option>
+            <option value="groq">Groq (Cloud)</option>
+          </select>
+
+          <label class="field-label" style="margin-top: 8px;">Model LLM</label>
+          <select id="ollama-model">
+            <option value="nvidia/nemotron-3.5-super-vl:free" selected>nvidia/nemotron-3.5-super-vl:free</option>
+          </select>
+
+          <!-- USER API KEY & TUTORIAL SECTION -->
+          <div id="api-key-section" class="api-key-section">
+            <div class="api-key-header">
+              <span id="api-key-label" class="field-label">API Key OpenRouter</span>
+              <span id="api-key-badge" class="api-key-badge missing">Belum Diisi</span>
+            </div>
+
+            <div class="api-key-input-wrap">
+              <input type="password" id="ai-api-key" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false" />
+              <button type="button" id="btn-clear-api-key" class="api-key-icon-btn" title="Hapus API Key" aria-label="Hapus API Key" style="display:none;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+
+            <p class="api-key-privacy">Key disimpan di perangkat Anda sendiri (bukan .env bersama).</p>
+
+            <button type="button" id="btn-toggle-api-tutorial" class="api-tutorial-toggle" aria-expanded="false">
+              <span>Tutorial Ambil API Key Gratis</span>
+              <span id="api-tutorial-chevron">▸</span>
+            </button>
+
+            <div id="api-tutorial-box" class="api-tutorial-box collapsed">
+              <ol id="api-tutorial-list" class="api-tutorial-list">
+                <li>Klik tombol <strong>Buka OpenRouter Keys</strong> di bawah (atau kunjungi <code>openrouter.ai/keys</code>).</li>
+                <li><strong>Login / Daftar gratis</strong> menggunakan akun <strong>Google</strong> atau <strong>GitHub</strong>.</li>
+                <li>Klik tombol <strong>"Create API Key"</strong>.</li>
+                <li>Isi nama bebas (misal: <code>WSPR Tugas</code>), kosongkan <em>Credit Limit</em>, lalu klik <strong>Create</strong>.</li>
+                <li><strong>Salin (Copy)</strong> kode API Key yang muncul (diawali <code>sk-or-v1-...</code>).</li>
+                <li><strong>Tempel (Paste / Ctrl+V)</strong> ke kolom <strong>API Key OpenRouter</strong> di atas.</li>
+              </ol>
+              <div id="api-tutorial-tip" class="api-tutorial-tip">
+                Pilih model berlabel <code>:free</code> agar 100% gratis tanpa perlu isi saldo.
+              </div>
+              <button type="button" id="btn-open-key-portal" class="btn-primary btn-sm" style="width:100%; margin-top:6px;">
+                ↗ Buka openrouter.ai/keys
+              </button>
+            </div>
+          </div>
+
+          <label class="field-label" style="margin-top: 10px; display: flex; align-items: center; gap: 7px; cursor: pointer;">
+            <input type="checkbox" id="use-ai-vision" checked />
+            <span style="font-size: 11px;">AI Vision saat Scan</span>
+          </label>
+
+          <button id="refresh-ollama" class="btn-secondary btn-sm" style="margin-top: 10px; width: 100%;">↻ Refresh Model</button>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- STORAGE & DATASET SHORTCUTS -->
+      <div class="sidebar-section">
+        <div class="sidebar-icon" title="Storage Tulisan">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path>
+          </svg>
+        </div>
+        <div class="sidebar-detail">
+          <h2 class="sidebar-heading">Dataset & Storage</h2>
+
+          <div class="sidebar-stat-card" style="margin-bottom: 8px;">
+            <span class="sidebar-stat-label">Karakter Tersimpan</span>
+            <span id="sidebar-glyph-count" class="sidebar-stat-value">0 Karakter</span>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button id="btn-open-glyph-manager" class="btn-secondary btn-sm" style="width:100%; justify-content:flex-start;">Lihat & Edit Peta Huruf</button>
+            <button id="btn-download-template" class="btn-secondary btn-sm" style="width:100%; justify-content:flex-start;">Unduh Template Scan</button>
+            <button id="btn-load-sample-scan" class="btn-secondary btn-sm" style="width:100%; justify-content:flex-start;">Muat Contoh Scan (a-z, 0-9)</button>
+            <button id="btn-open-storage-dir" class="btn-secondary btn-sm" style="width:100%; justify-content:flex-start;">Buka Folder Storage</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-divider" style="margin-top: auto;"></div>
+
+      <!-- ABOUT SECTION -->
+      <div class="sidebar-section" style="margin-bottom: 4px;">
+        <button type="button" class="sidebar-icon" id="btn-about" title="About WSPR" aria-label="About WSPR">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </button>
+        <button type="button" id="btn-about-detail" class="sidebar-detail sidebar-about-trigger">
+          <p style="font-size:11px; font-weight:600; color:var(--text-primary);">WSPR Studio v2.0.0</p>
+          <p style="font-size:10px; color:var(--text-muted);">Handwriting Engine →</p>
+          <p style="font-size:10px; color:var(--text-dim); margin-top:2px;">Made by Alif Rahmadi</p>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ---- MAIN CONTENT AREA ---- -->
+    <main id="content" style="padding: 0; display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+
+      <!-- TOP PAPER & INK CONFIGURATION STRIP -->
+      <div id="hw-toolbar-strip" class="toolbar-strip">
+        <div class="toolbar-item">
+          <span class="toolbar-label">Kertas:</span>
+          <select id="hw-paper-type" style="width:auto; padding:4px 8px; font-size:11px;">
+            <option value="plain" selected>HVS Putih Polos</option>
+            <option value="folio">Folio Bergaris</option>
+            <option value="notebook">Buku Tulis</option>
+            <option value="grid">Kertas Kotak / Grid</option>
+          </select>
+        </div>
+
+        <div class="toolbar-sep"></div>
+
+        <div class="toolbar-item">
+          <span class="toolbar-label">Tinta:</span>
+          <div class="ink-swatch-group" role="radiogroup" aria-label="Warna Tinta">
+            <button type="button" class="ink-swatch active" data-ink="black" title="Hitam" aria-label="Tinta Hitam" aria-checked="true" style="--swatch-color: #18181b;"></button>
+            <button type="button" class="ink-swatch" data-ink="blue" title="Biru Pulpen" aria-label="Tinta Biru Pulpen" aria-checked="false" style="--swatch-color: #2563eb;"></button>
+            <button type="button" class="ink-swatch" data-ink="darkblue" title="Biru Gelap (Gel)" aria-label="Tinta Biru Gelap" aria-checked="false" style="--swatch-color: #1e3a8a;"></button>
+            <button type="button" class="ink-swatch" data-ink="red" title="Merah" aria-label="Tinta Merah" aria-checked="false" style="--swatch-color: #dc2626;"></button>
+          </div>
+          <select id="hw-ink-color" class="sr-only" tabindex="-1" aria-hidden="true">
+            <option value="black" selected>Hitam</option>
+            <option value="blue">Biru Pulpen</option>
+            <option value="darkblue">Biru Gelap (Gel)</option>
+            <option value="red">Merah</option>
+          </select>
+        </div>
+
+        <div class="toolbar-sep"></div>
+
+        <div class="toolbar-item">
+          <span class="toolbar-label">Ukuran:</span>
+          <select id="hw-size-preset" style="width:auto; padding:4px 8px; font-size:11px;">
+            <option value="small">Kecil (Small)</option>
+            <option value="medium" selected>Sedang (Medium)</option>
+            <option value="large">Besar (Large)</option>
+            <option value="custom">Kustom (Custom...)</option>
+          </select>
+        </div>
+
+        <!-- Custom Slider Controls (Hanya tampil jika mode Kustom dipilih) -->
+        <div id="hw-custom-size-box" style="display:none; align-items:center; gap:8px;">
+          <div class="toolbar-item">
+            <span class="toolbar-label">Font:</span>
+            <input type="range" id="hw-font-size" min="24" max="56" value="38" style="width:60px;" />
+            <span id="hw-font-size-val" class="toolbar-value">38px</span>
+          </div>
+          <div class="toolbar-item">
+            <span class="toolbar-label">Spasi:</span>
+            <input type="range" id="hw-line-spacing" min="34" max="68" value="46" style="width:60px;" />
+            <span id="hw-line-spacing-val" class="toolbar-value">46px</span>
+          </div>
+        </div>
+
+        <div class="toolbar-sep"></div>
+
+        <div class="toolbar-item">
+          <span class="toolbar-label" title="Variasi kemiringan & posisi acak agar tampak alami">Jitter:</span>
+          <input type="range" id="hw-jitter" min="0" max="2" step="0.1" value="1.0" style="width:55px;" />
+          <span id="hw-jitter-val" class="toolbar-value">1.0</span>
+        </div>
+
+        <div class="toolbar-sep"></div>
+
+        <div class="toolbar-item">
+          <span class="toolbar-label" title="Tambahkan coretan dan salah tulis alami seperti tulisan tangan manusia asli">Coretan:</span>
+          <select id="hw-typo-mode" style="width:auto; padding:4px 8px; font-size:11px;">
+            <option value="none">Rapi (0%)</option>
+            <option value="subtle" selected>Alami (Sedikit)</option>
+            <option value="moderate">Sedang (~5%)</option>
+            <option value="frequent">Sering (~10%)</option>
+          </select>
+        </div>
+
+        <div style="margin-left:auto; display:flex; align-items:center; gap:8px; flex-shrink:0;">
+          <button id="btn-top-open-glyphs" style="display:none;"></button>
+          <div id="glyph-badge" class="toolbar-badge" style="cursor:pointer;" title="Klik untuk kelola dataset huruf">
+            <span class="toolbar-badge-dot"></span>
+            <span>0 Karakter Tersimpan</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== MAIN 2-PANE FOCUS STUDIO LAYOUT ========== -->
+      <div class="studio-grid-2pane">
+
+        <!-- 1. LEFT PANE: WORKSPACE (TABS: EDITOR & AI) -->
+        <div class="studio-column">
+          <section class="studio-panel" style="flex: 1; min-height: 0; display: flex; flex-direction: column;">
+
+            <!-- Tabs Navigation (Clean 2 Tabs) -->
+            <div class="workspace-tabs-header">
+              <button id="tab-btn-editor" class="ws-tab-btn active" data-tab="tab-editor">
+                <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85;">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+                <span>Editor &amp; Layout</span>
+              </button>
+              <button id="tab-btn-ai" class="ws-tab-btn" data-tab="tab-ai">
+                <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85;">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+                </svg>
+                <span>AI Solver</span>
+              </button>
+            </div>
+
+            <!-- TAB CONTENT 1: UNIFIED EDITOR (TUGAS BIASA & ONE-SHEET) -->
+            <div id="tab-editor" class="ws-tab-content active" style="flex: 1; min-height: 0;">
+              <div class="studio-panel-body" style="padding: 10px 12px; gap: 7px; flex: 1; min-height: 0; display: flex; flex-direction: column;">
+
+                <!-- Mode Switcher Bar (Tugas Biasa vs One-Sheet Ujian) -->
+                <div class="editor-mode-bar">
+                  <div class="mode-segmented" role="group" aria-label="Mode Dokumen">
+                    <button type="button" id="mode-btn-normal" class="mode-seg-btn active" data-mode="normal">Tugas Biasa</button>
+                    <button type="button" id="mode-btn-onesheet" class="mode-seg-btn" data-mode="onesheet">One-Sheet Ujian</button>
+                  </div>
+
+                  <!-- Quick One-Sheet Actions (Only visible in One-Sheet mode) -->
+                  <div id="os-quick-actions" style="display: none; align-items: center; gap: 6px; margin-left: auto;">
+                    <button type="button" id="btn-open-onesheet-ai" class="btn-secondary btn-sm os-ai-btn" title="Rangkum materi / dokumen 1 semester menggunakan AI">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                      </svg>
+                      <span>AI Ringkas</span>
+                    </button>
+                    <select id="os-template-select" class="os-template-select-compact" title="Muat template ringkasan 1 semester">
+                      <option value="" selected disabled>Template…</option>
+                      <option value="numerik">Met. Numerik</option>
+                      <option value="kalkulus">Kalkulus 2</option>
+                      <option value="strukdat">Struktur Data</option>
+                      <option value="fisika">Fisika Dasar</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Slim One-Sheet Settings Bar (Only visible in One-Sheet mode) -->
+                <div id="os-options-bar" class="os-slim-bar" style="display: none;">
+                  <div class="os-slim-item">
+                    <span>Kolom:</span>
+                    <select id="os-columns">
+                      <option value="2">2</option>
+                      <option value="3" selected>3</option>
+                      <option value="4">4</option>
+                    </select>
+                  </div>
+                  <div class="os-slim-item">
+                    <span>Padat:</span>
+                    <select id="os-density-preset">
+                      <option value="ultra">Ultra (15px)</option>
+                      <option value="micro" selected>Micro (18px)</option>
+                      <option value="compact">Compact (22px)</option>
+                    </select>
+                  </div>
+                  <div id="os-capacity-pill" class="os-capacity-tag" style="margin-left: auto;" title="Estimasi muatan pada 1 lembar A4 multi-kolom">
+                    <span>36% · 1 Hal</span>
+                  </div>
+                </div>
+
+                <!-- Shared Header Kertas Mahasiswa (4 Slot - Remember Me) -->
+                <div class="editor-meta-grid">
+                  <input type="text" id="hw-header-name" placeholder="Nama Mahasiswa / Siswa" value="" />
+                  <input type="text" id="hw-header-class" placeholder="Kelas: ..." value="" />
+                  <input type="text" id="hw-header-npm" placeholder="NPM / NIM: ..." value="" />
+                  <input type="text" id="hw-header-course" placeholder="Mata Kuliah / Tanggal: ..." value="" />
+                </div>
+
+                <!-- Shared Quick Math & Format Snippets Toolbar -->
+                <div class="snippet-toolbar onesheet-tools-bar">
+                  <span class="snippet-label">Tools:</span>
+                  <button type="button" class="btn-secondary btn-sm btn-math-tool os-only-tool" data-insert="[BAB 1: MATERI]" style="display:none;" title="Kotak Judul Bab">[BAB]</button>
+                  <button type="button" class="btn-secondary btn-sm btn-math-tool os-only-tool" data-insert="---" style="display:none;" title="Garis Pemisah">---</button>
+                  <button type="button" class="btn-secondary btn-sm btn-math-tool" data-insert="\frac{a}{b}" title="Pecahan Matematika 2D">\frac</button>
+                  <button type="button" class="btn-secondary btn-sm btn-math-tool" data-insert="x_{k+1}" title="Subskrip Iterasi">x_{k}</button>
+                  <button type="button" class="btn-secondary btn-sm btn-math-tool" data-insert="x^2" title="Pangkat / Eksponen">x^2</button>
+                  <button type="button" class="btn-secondary btn-sm btn-math-tool" data-insert="\sqrt{x}" title="Akar Kuadrat 2D">\sqrt</button>
+                  <button type="button" class="btn-secondary btn-sm btn-math-tool" data-insert="\sum_{i=1}^{n}" title="Notasi Sigma">∑</button>
+                  <button type="button" id="btn-insert-sample-iter" class="btn-secondary btn-sm normal-only-tool" title="Sisipkan contoh iterasi Newton-Raphson">Contoh Iterasi</button>
+                  <button type="button" id="btn-insert-sample-code" class="btn-secondary btn-sm normal-only-tool" title="Sisipkan contoh kode ber-indentasi">Contoh Kode</button>
+                  <button type="button" id="btn-clear-editor" class="btn-secondary btn-sm" style="margin-left: auto;" title="Bersihkan isi editor">Bersihkan</button>
+                </div>
+
+                <!-- Main Assignment / One-Sheet Textarea -->
+                <textarea id="hw-text-input" placeholder="Ketik atau tempel (paste) teks tugas / kodingan / rumus matematika di sini, atau minta AI di tab 'AI Solver'...">Tugas Metode Numerik: Iterasi Newton-Raphson
+
+1. Rumus Umum Iterasi:
+x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}
+
+2. Diketahui f(x) = x^3 - 2x - 5, maka f'(x) = 3x^2 - 2.
+Rumus iterasi menjadi:
+x_{k+1} = x_k - \frac{x_k^3 - 2x_k - 5}{3x_k^2 - 2}
+
+3. Tabel Perhitungan Iterasi (x_0 = 2.0):
+| k | x_k | f(x_k) | f'(x_k) | x_{k+1} |
+| 0 | 2.0000 | -1.0000 | 10.0000 | 2.1000 |
+| 1 | 2.1000 | 0.0610 | 11.2300 | 2.0945 |
+| 2 | 2.0945 | 0.0001 | 11.1648 | 2.0945 |
+
+4. Nilai hampiran akar adalah x \approx 2.0945.</textarea>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 8px; margin-top: 2px; flex-shrink: 0;">
+                  <button id="btn-generate-hw" class="btn-primary" style="flex: 1; height: 38px; font-size: 13px; font-weight: 600;">
+                    <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;">
+                      <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                    </svg>
+                    <span id="btn-generate-hw-label">Generate Handwrite (PDF)</span>
+                  </button>
+                  <button id="btn-save-pdf" class="btn-secondary" style="height: 38px;" title="Simpan / Download file PDF">
+                    <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px; opacity:0.85;">
+                      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                      <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                      <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                    <span>Simpan PDF</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB CONTENT 2: AI ASSISTANT -->
+            <div id="tab-ai" class="ws-tab-content" style="flex: 1; min-height: 0;">
+              <!-- Quick Task Prompts Strip -->
+              <div class="chat-quick-actions">
+                <button class="quick-action-main" data-prompt="Selesaikan rumus iterasi metode Newton-Raphson untuk f(x) = x^3 - 2x - 5 dari x0 = 2 sebanyak 3 iterasi secara lengkap langkah demi langkah, gunakan sintaks \frac{}{} untuk pecahan dan x_{k+1} untuk indeks.">Rumus Iterasi (Numerik)</button>
+                <button class="quick-action-main" data-prompt="Tuliskan implementasi algoritma pemrograman Python dengan indentasi 4 spasi yang rapi, tanpa markdown tebal berlebihan agar siap dipindahkan ke tulisan tangan.">Kodingan Algoritma</button>
+                <button class="quick-action-main" data-prompt="Rapikan teks di editor saya agar menjadi format jawaban tugas tulisan tangan yang rapi.">Rapikan Teks Editor</button>
+                <button id="btn-clear-chat" class="btn-secondary btn-sm" style="margin-left: auto; padding: 2px 8px; font-size: 10px;">Reset Chat</button>
+              </div>
+
+              <!-- API Key Missing Warning Banner (AI Chat) -->
+              <div id="chat-api-key-banner" class="api-key-banner" style="display:none;">
+                <div class="api-key-banner-text">
+                  <strong>API Key belum diisi:</strong> Ambil API Key gratis Anda sendiri dari OpenRouter agar fitur AI dapat digunakan.
+                </div>
+                <button type="button" id="btn-focus-api-key-chat" class="btn-primary btn-sm">
+                  Isi API Key &amp; Lihat Tutorial
+                </button>
+              </div>
+
+              <!-- Chat Messages Area -->
+              <div id="chat-messages" style="flex: 1; min-height: 0;">
+              </div>
+
+              <!-- Image Attachment Preview Bar -->
+              <div id="chat-image-preview-bar">
+                <img id="chat-preview-thumbnail" class="chat-image-preview-thumb" src="" alt="Pratinjau Foto Soal" title="Klik untuk lihat gambar" />
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-size: 11px; font-weight: 600; color: var(--text-primary); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; display: flex; align-items: center; gap: 6px;">
+                    <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>Foto Soal Terlampir</span>
+                  </div>
+                  <div style="font-size: 10px; color: var(--text-muted);">
+                    Tekan Kirim / Enter untuk meminta AI memecahkan soal ini
+                  </div>
+                </div>
+                <button type="button" id="btn-remove-chat-image" class="btn-secondary btn-sm" style="padding: 3px 6px; display: flex; align-items: center;" title="Hapus foto soal" aria-label="Hapus foto soal">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+
+              <!-- File Indicator -->
+              <div id="file-indicator">
+                <span id="active-filename">None</span>
+                <button type="button" id="btn-remove-file" style="background:none; border:none; color:var(--text-muted); cursor:pointer; display: flex; align-items: center; padding: 2px;" title="Hapus file" aria-label="Hapus file">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+
+              <!-- Chat Input Area -->
+              <div class="chat-input-area">
+                <div class="chat-input-row">
+                  <input type="file" id="file-upload" style="display:none;" />
+                  <input type="file" id="image-upload" accept="image/*" style="display:none;" />
+
+                  <button type="button" class="btn-secondary btn-sm" id="btn-attach-image" title="Pilih / Paste Foto Soal (atau tekan Ctrl+V)" aria-label="Lampirkan Foto Soal" style="padding: 7px 10px; height: 34px;">
+                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                      <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                  </button>
+
+                  <button type="button" class="btn-secondary btn-sm" id="btn-attach" title="Lampirkan Dokumen (PDF, Word .docx, PPT .pptx, .txt, .md, .py, dll)" aria-label="Lampirkan Dokumen" style="padding: 7px 10px; height: 34px;">
+                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                    </svg>
+                  </button>
+
+                  <textarea id="chat-input" rows="1" placeholder="Ketik soal, atau tekan Ctrl+V untuk Paste Foto Soal..."></textarea>
+
+                  <button id="btn-send" class="btn-primary" style="height: 34px; padding: 0 14px;">
+                    Kirim
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </section>
+        </div>
+
+        <!-- 2. RIGHT PANE: LIVE PREVIEW LEMBARAN KERTAS & PDF -->
+        <div class="studio-column">
+          <section class="viewport-panel" style="flex: 1; min-height: 0;">
+
+            <!-- Preview Header -->
+            <div class="viewport-toolbar">
+              <div class="viewport-meta">
+                <span class="studio-panel-title">Preview Lembaran</span>
+                <span id="preview-meta-badge" class="status-tag">Siap</span>
+              </div>
+
+              <!-- Page Navigation & Zoom Controls -->
+              <div class="viewport-controls">
+                <div class="control-group">
+                  <button type="button" id="btn-prev-page" class="btn-secondary btn-sm" disabled title="Halaman sebelumnya" aria-label="Halaman sebelumnya">◀</button>
+                  <span id="page-indicator" class="control-group-label">1 / 1</span>
+                  <button type="button" id="btn-next-page" class="btn-secondary btn-sm" disabled title="Halaman berikutnya" aria-label="Halaman berikutnya">▶</button>
+                </div>
+
+                <div class="control-group">
+                  <button type="button" id="btn-zoom-out" class="btn-secondary btn-sm" title="Perkecil" aria-label="Perkecil zoom">−</button>
+                  <span id="zoom-label" class="control-group-label">100%</span>
+                  <button type="button" id="btn-zoom-in" class="btn-secondary btn-sm" title="Perbesar" aria-label="Perbesar zoom">+</button>
+                </div>
+
+                <button id="btn-open-pdf-external" class="btn-secondary btn-sm" title="Buka file PDF di aplikasi pembaca PDF eksternal">
+                  ↗ Buka PDF
+                </button>
+              </div>
+            </div>
+
+            <!-- Canvas / Paper Viewport -->
+            <div id="paper-viewport">
+              <div id="paper-empty-state" class="paper-empty-state">
+                <div class="paper-empty-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="8" y1="13" x2="16" y2="13"></line>
+                    <line x1="8" y1="17" x2="13" y2="17"></line>
+                  </svg>
+                </div>
+                <p class="paper-empty-title">Belum ada preview lembaran</p>
+                <p class="paper-empty-desc">Ketik atau tempel tugas di editor, lalu klik <strong>Generate Handwrite (PDF)</strong> untuk melihat hasil tulisan tangan.</p>
+              </div>
+              <div id="paper-canvas-holder" style="display: none;">
+                <img id="paper-preview-img" src="" alt="Preview Kertas Tulisan Tangan" />
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========== MODAL: GLYPH STORAGE & MAPPER ========== -->
+  <div id="glyph-modal" class="about-modal" role="dialog" aria-modal="true" aria-labelledby="glyph-modal-title">
+    <div class="about-modal-content" style="max-width: 860px; width: 92%; max-height: 88vh;">
+      <div class="about-modal-header">
+        <div>
+          <h2 id="glyph-modal-title">Storage Dataset Karakter Tulisan Tangan</h2>
+          <p style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+            Upload scan lembaran tulisan tangan asli Anda untuk membentuk dataset huruf otomatis.
+          </p>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" id="btn-modal-clear-glyphs" class="btn-secondary btn-sm" style="color:var(--status-danger);">Reset Storage</button>
+          <button type="button" id="btn-close-glyph-modal" class="btn-secondary btn-sm" style="padding: 4px 8px; display: flex; align-items: center;" title="Tutup" aria-label="Tutup modal dataset">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div class="about-modal-body" style="overflow-y: auto; flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+        <!-- Top Section: Upload Scan -->
+        <div style="background: var(--bg-subpanel); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Upload Lembaran Scan Tulisan Tangan</span>
+            <div style="display: flex; gap: 6px;">
+              <button id="btn-modal-sample-scan" class="btn-secondary btn-sm">Muat Contoh Scan (62 Huruf)</button>
+              <button id="btn-modal-template" class="btn-secondary btn-sm">Unduh Template Kotak</button>
+            </div>
+          </div>
+
+          <input type="file" id="scan-file-input" accept="image/*" style="display:none;" />
+          <div id="scan-dropzone" style="padding: 16px;">
+            <div class="dropzone-title">Klik atau Seret Gambar Scan ke Sini (PNG / JPG / WEBP)</div>
+            <div class="dropzone-sub">AI Vision & Python akan memotong setiap karakter, membersihkan background, dan menyimpannya ke storage</div>
+          </div>
+
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <label class="field-label" style="font-size: 10px; margin-bottom: 0; white-space: nowrap;">
+              Urutan Karakter:
+            </label>
+            <input type="text" id="scan-char-order"
+              value="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?:;-()&quot;'/"
+              style="font-family: var(--font-mono); font-size: 11px; flex: 1;" />
+          </div>
+        </div>
+
+        <!-- Character Dataset Grid -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 12px; font-weight: 600; color: var(--text-primary);">Karakter Tersimpan di Storage</span>
+            <span style="font-size: 11px; color: var(--text-muted);">Klik label karakter untuk mengubah pemetaan huruf</span>
+          </div>
+          <div id="glyph-grid-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ABOUT MODAL ========== -->
+  <div id="about-modal" class="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
+    <div class="about-modal-content">
+      <div class="about-modal-header">
+        <h2 id="about-modal-title">WSPR — Handwriting Task Studio v2.0.0</h2>
+        <button type="button" id="btn-close-about" class="btn-secondary btn-sm" style="padding: 4px 8px; display: flex; align-items: center;" title="Tutup" aria-label="Tutup modal tentang WSPR">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="about-modal-body">
+        <p style="font-size:12px; color:var(--text-secondary); line-height:1.6; margin-bottom:14px;">
+          Aplikasi Desktop berbasis <strong>Electron + Python (Pillow & NumPy) + OpenRouter AI</strong> untuk memindai karakter tulisan tangan asli (a–z, A–Z, 0–9), menyimpannya ke storage lokal, dan menghasilkan dokumen <strong>PDF tulisan tangan</strong> berformat realistis.
+        </p>
+        <h3 style="font-size:12px; font-weight:600; color:var(--text-primary); text-transform:uppercase; letter-spacing:0.04em;">Fitur Utama</h3>
+        <div class="version-timeline">
+          <div class="timeline-item active">
+            <span class="timeline-version">Scan</span>
+            <span class="timeline-desc">Segmentasi otomatis & pemetaan karakter tulisan tangan dengan AI Vision</span>
+          </div>
+          <div class="timeline-item active">
+            <span class="timeline-version">Storage</span>
+            <span class="timeline-desc">Penyimpanan potongan huruf transparan (RGBA) di folder storage/glyphs</span>
+          </div>
+          <div class="timeline-item active">
+            <span class="timeline-version">PDF</span>
+            <span class="timeline-desc">Render multi-halaman ke kertas Folio, Buku Tulis, Grid, dan HVS dalam format PDF</span>
+          </div>
+        </div>
+        <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-muted);">
+          Made by <span style="color: var(--text-primary); font-weight: 500;">Alif Rahmadi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: AI ONE-SHEET EXAM SYNTHESIZER ========== -->
+  <div id="onesheet-ai-modal" class="about-modal" role="dialog" aria-modal="true" aria-labelledby="onesheet-modal-title">
+    <div class="about-modal-content" style="max-width: 660px; width: 92%;">
+      <div class="about-modal-header">
+        <div style="display: flex; align-items: center; gap: 9px;">
+          <div style="width: 28px; height: 28px; border-radius: 6px; background: var(--bg-elevated); border: 1px solid var(--border-default); display: flex; align-items: center; justify-content: center; color: var(--text-primary);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 id="onesheet-modal-title">AI One-Sheet Generator (Ringkas 1 Semester)</h2>
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 1px;">
+              Merangkum materi teori & rumus 1 semester menjadi format tulisan tangan super padat multi-kolom untuk ujian.
+            </p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-onesheet-ai" class="btn-secondary btn-sm" style="padding: 4px 8px; display: flex; align-items: center;" title="Tutup" aria-label="Tutup modal AI One-Sheet">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="about-modal-body" style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+        <!-- API Key Missing Warning Banner (One-Sheet Modal) -->
+        <div id="os-api-key-banner" class="api-key-banner api-key-banner-modal" style="display:none;">
+          <div class="api-key-banner-text">
+            <strong>API Key belum diisi:</strong> Masukkan API Key OpenRouter Anda sendiri di sidebar kiri sebelum merangkum dengan AI.
+          </div>
+          <button type="button" id="btn-focus-api-key-os" class="btn-primary btn-sm">
+            Isi API Key &amp; Lihat Tutorial
+          </button>
+        </div>
+
+        <div>
+          <label class="field-label" style="font-size: 11px; font-weight: 600;">Nama Mata Kuliah / Topik Ujian:</label>
+          <input type="text" id="ai-os-course" placeholder="Contoh: Metode Numerik, Kalkulus 2, Fisika Dasar, Sistem Operasi, dll" style="width: 100%; font-size: 12px;" />
+        </div>
+
+        <div>
+          <label class="field-label" style="font-size: 11px; font-weight: 600;">Daftar Bab Pokok yang Diujikan (1 Semester):</label>
+          <textarea id="ai-os-topics" rows="3" placeholder="Contoh:
+1. Galat & Pencarian Akar (Biseksi, Newton-Raphson, Secant)
+2. Sistem Persamaan Linear (Gauss, LU, Gauss-Seidel)
+3. Interpolasi & Regresi (Lagrange, Newton)
+4. Integrasi Numerik (Trapesium, Simpson 1/3, 3/8)
+5. Persamaan Diferensial (Euler, Runge-Kutta)" style="font-size: 11.5px;"></textarea>
+        </div>
+
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+            <label class="field-label" style="font-size: 11px; font-weight: 600; margin-bottom: 0;">Dokumen Materi Kuliah (PDF / Word / PPT / Teks):</label>
+            <button type="button" id="btn-os-upload-docs" class="btn-secondary btn-sm" style="display:inline-flex; align-items:center; gap:5px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              </svg>
+              <span>Pilih Dokumen</span>
+            </button>
+          </div>
+          <div id="ai-os-docs-list" class="os-docs-list">
+            <span style="font-size: 11px; color: var(--text-muted);">Belum ada dokumen dipilih (bisa pilih banyak file sekaligus: .pdf, .docx, .pptx, .txt)</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" style="font-size: 11px; font-weight: 600;">Catatan Tambahan / Silabus / Diktat Dosen (Opsional):</label>
+          <textarea id="ai-os-notes" rows="3" placeholder="Tempelkan catatan kuliah tambahan, ringkasan dosen, atau rumus khusus jika ada..." style="font-size: 11.5px;"></textarea>
+        </div>
+
+        <div>
+          <label class="field-label" style="font-size: 11px; font-weight: 600;">Target Kepadatan:</label>
+          <select id="ai-os-density" style="width: 100%; font-size: 11.5px;">
+            <option value="ultra" selected>Ultra-Compact (Font mikro, muat pas 1 Halaman A4)</option>
+            <option value="padat">Standar One-Sheet (Lengkap & Padat 1 Halaman)</option>
+            <option value="2halaman">Bolak-Balik (2 Halaman A4 Lengkap)</option>
+          </select>
+        </div>
+
+        <div id="ai-os-status-box" style="display:none; padding: 10px; border-radius: var(--radius-sm); background: var(--bg-elevated); border: 1px solid var(--border-default); font-size: 11.5px; color: var(--text-secondary);">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="loading-spinner" style="width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.2); border-top-color: var(--text-primary); border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
+            <span id="ai-os-status-text">AI sedang merangkum materi 1 semester...</span>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px;">
+          <button type="button" id="btn-cancel-onesheet-ai" class="btn-secondary">Batal</button>
+          <button type="button" id="btn-submit-onesheet-ai" class="btn-primary" style="font-weight: 600; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+            </svg>
+            <span>Mulai Rangkum Materi 1 Semester</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: KONFIRMASI AKSI ========== -->
+  <div id="confirm-modal" class="about-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" style="z-index: 400;">
+    <div class="about-modal-content" style="max-width: 400px; width: 90%;">
+      <div class="about-modal-header">
+        <h2 id="confirm-modal-title">Konfirmasi</h2>
+        <button type="button" id="btn-close-confirm-modal" class="btn-secondary btn-sm" style="padding: 4px 8px; display: flex; align-items: center;" title="Tutup" aria-label="Tutup dialog konfirmasi">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="about-modal-body" style="padding: 16px 18px;">
+        <p id="confirm-modal-message" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 16px;"></p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" id="btn-confirm-cancel" class="btn-secondary btn-sm">Batal</button>
+          <button type="button" id="btn-confirm-ok" class="btn-primary btn-sm">Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STATUS BAR ========== -->
+  <footer id="statusbar">
+    <span id="status-text">Ready — WSPR Handwriting Studio</span>
+    <span id="chat-preview-text">Model: OpenRouter Ready</span>
+  </footer>
+
+  <script src="../node_modules/marked/lib/marked.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="renderer.js"></script>
+</body>
+
+</html>

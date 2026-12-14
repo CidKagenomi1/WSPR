@@ -1,0 +1,78 @@
+{
+  "name": "wspr",
+  "version": "2.0.0",
+  "description": "WSPR — Handwriting Task Studio & One-Sheet Generator",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build:icon": "python python/build_icon.py",
+    "build:python": "python -m PyInstaller --noconfirm --clean --onedir --name wspr-engine --distpath dist-python --workpath build-python --paths python --hidden-import openai --hidden-import dotenv --hidden-import pypdf --hidden-import docx --hidden-import pptx --collect-data docx --collect-data pptx python/handwriting_engine.py",
+    "pack:dir": "npm run build:python && electron-builder --win --dir",
+    "build:win": "npm run build:python && electron-builder --win"
+  },
+  "author": "",
+  "license": "MIT",
+  "build": {
+    "appId": "com.wspr.handwritingstudio",
+    "productName": "WSPR Handwriting Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist-python/wspr-engine",
+        "to": "wspr-engine",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "storage/glyphs",
+        "to": "default-glyphs",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.9",
+    "highlight.js": "^11.11.1",
+    "marked": "^18.0.2",
+    "openai": "^7.53.0"
+  }
+}
